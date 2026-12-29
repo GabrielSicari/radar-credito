@@ -2,6 +2,8 @@
 
 [Versão em português](README.md) | [Live dashboard](https://gabrielsicari.github.io/#en/credito)
 
+![Project dashboard](docs/painel_en.png)
+
 Credit delinquency in Brazil went from 3.0% in December 2024 to 5.1% in October 2026. This project uses open data from the Central Bank to answer two questions: **where the rise came from** and **where it is likely to continue over the next 3 months**.
 
 **Start with the notebook:** [`radar_credito.ipynb`](radar_credito.ipynb) tells the project step by step, with charts and hypotheses (in Portuguese).

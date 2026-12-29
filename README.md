@@ -2,6 +2,8 @@
 
 [English version](README.en.md) | [Painel no ar](https://gabrielsicari.github.io/#pt/credito)
 
+![Painel do projeto](docs/painel_pt.png)
+
 A inadimplência no Brasil foi de 3,0% em dezembro de 2024 para 5,1% em outubro de 2026. Este projeto responde a duas perguntas com dados abertos do Banco Central: **de onde veio essa alta** e **onde ela deve continuar nos próximos 3 meses**.
 
 **Comece pelo notebook:** [`radar_credito.ipynb`](radar_credito.ipynb) conta o projeto etapa por etapa, com gráficos e hipóteses.
