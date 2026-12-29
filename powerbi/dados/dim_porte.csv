@@ -1,0 +1,15 @@
+porte_id,cliente,porte,faixa
+1,PF,Até 1 salário mínimo,Até 1 SM
+2,PF,Mais de 1 a 2 salários mínimos,1 a 2 SM
+3,PF,Mais de 2 a 3 salários mínimos,2 a 3 SM
+4,PF,Mais de 3 a 5 salários mínimos,3 a 5 SM
+5,PF,Mais de 5 a 10 salários mínimos,5 a 10 SM
+6,PF,Mais de 10 a 20 salários mínimos,10 a 20 SM
+7,PF,Acima de 20 salários mínimos,Acima de 20 SM
+8,PF,Sem rendimento,Sem rendimento
+9,PF,Indisponível,Renda não informada
+10,PJ,Micro,Micro
+11,PJ,Pequeno,Pequeno
+12,PJ,Médio,Médio
+13,PJ,Grande,Grande
+14,PJ,Indisponível,Porte não informado
