@@ -13,4 +13,5 @@ jobs:
       - name: Modelo de dados e testes de dados, com a amostra de Roraima
         working-directory: dbt
         env: {DBT_PROFILES_DIR: ., RADAR_DB: /tmp/amostra.duckdb, DBT_SEND_ANONYMOUS_USAGE_STATS: "false"}
-        run: dbt build --vars '{bronze: ../amostra/*.parquet}'
+        run: |
+          dbt build --vars '{bronze: ../amostra/*.parquet}'
