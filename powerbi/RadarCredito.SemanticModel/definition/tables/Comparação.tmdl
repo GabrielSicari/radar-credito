@@ -1,0 +1,86 @@
+/// Compara a medida escolhida em cinco momentos. Foi feita para as medidas da pasta Situação atual.
+/// Nas taxas, a variação sai em pontos percentuais.
+table 'Comparação'
+	lineageTag: 8215b5cc-8bf4-53cc-b879-c4a3bdd64396
+
+	calculationGroup
+		precedence: 1
+
+		calculationItem 'Último mês' = SELECTEDMEASURE ()
+			ordinal: 0
+
+		calculationItem '12 meses antes' =
+				VAR anterior = EOMONTH ( [Mês de referência], -12 )
+				RETURN
+				    CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( 'Calendário' ), 'Calendário'[Data] = anterior )
+			ordinal: 1
+
+		calculationItem 'Mês base' =
+				VAR inicio = [Mês base]
+				RETURN
+				    CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( 'Calendário' ), 'Calendário'[Data] = inicio )
+			ordinal: 2
+
+		calculationItem 'Variação em 12 meses' =
+				VAR escala = IF ( ISSELECTEDMEASURE (
+				        [Inadimplência %],
+				        [Atraso curto %],
+				        [Inadimplência % por porte]
+				    ), 100, 1 )
+				VAR anterior = EOMONTH ( [Mês de referência], -12 )
+				VAR hoje = SELECTEDMEASURE ()
+				VAR antes = CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( 'Calendário' ), 'Calendário'[Data] = anterior )
+				RETURN
+				    IF ( NOT ISBLANK ( hoje ) && NOT ISBLANK ( antes ), escala * ( hoje - antes ) )
+			ordinal: 3
+
+			formatStringDefinition =
+					IF (
+					    ISSELECTEDMEASURE (
+					        [Inadimplência %],
+					        [Atraso curto %],
+					        [Inadimplência % por porte]
+					    ),
+					    "+0.00"" p.p."";-0.00"" p.p."";0.00"" p.p.""",
+					    SELECTEDMEASUREFORMATSTRING ()
+					)
+
+		calculationItem 'Variação no período' =
+				VAR escala = IF ( ISSELECTEDMEASURE (
+				        [Inadimplência %],
+				        [Atraso curto %],
+				        [Inadimplência % por porte]
+				    ), 100, 1 )
+				VAR inicio = [Mês base]
+				VAR hoje = SELECTEDMEASURE ()
+				VAR antes = CALCULATE ( SELECTEDMEASURE (), REMOVEFILTERS ( 'Calendário' ), 'Calendário'[Data] = inicio )
+				RETURN
+				    IF ( NOT ISBLANK ( hoje ) && NOT ISBLANK ( antes ), escala * ( hoje - antes ) )
+			ordinal: 4
+
+			formatStringDefinition =
+					IF (
+					    ISSELECTEDMEASURE (
+					        [Inadimplência %],
+					        [Atraso curto %],
+					        [Inadimplência % por porte]
+					    ),
+					    "+0.00"" p.p."";-0.00"" p.p."";0.00"" p.p.""",
+					    SELECTEDMEASUREFORMATSTRING ()
+					)
+
+	/// Momento da comparação. Use em colunas de uma matriz.
+	column 'Período'
+		dataType: string
+		lineageTag: d17dd304-59ed-53c3-945c-bd56d3e4de80
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordem
+
+	column Ordem
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 84d0ec37-bd9c-5d3a-8603-5647e4dfbdf7
+		summarizeBy: none
+		sourceColumn: Ordinal

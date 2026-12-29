@@ -1,0 +1,29 @@
+/// Pessoa física ou pessoa jurídica.
+table Cliente
+	lineageTag: 62747ad7-3552-5a40-b040-d7294855ef14
+
+	/// PF ou PJ.
+	column Cliente
+		dataType: string
+		isKey
+		lineageTag: 77c4fc9d-fe04-5965-9304-2d4f2f991bce
+		summarizeBy: none
+		sourceColumn: cliente
+
+	/// Pessoa física ou Pessoa jurídica.
+	column 'Tipo de cliente'
+		dataType: string
+		lineageTag: d520907e-6544-59e2-acfb-f5d23106c539
+		summarizeBy: none
+		sourceColumn: nome
+
+	partition Cliente = m
+		mode: import
+		source =
+				let
+				    Fonte = LerCsv("dim_cliente.csv", {
+				        {"cliente", type text},
+				        {"nome", type text}
+				    })
+				in
+				    Fonte

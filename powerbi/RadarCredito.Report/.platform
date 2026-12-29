@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "RadarCredito"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "5f7740c1-3777-4388-8f7f-512087f2255f"
+  }
+}

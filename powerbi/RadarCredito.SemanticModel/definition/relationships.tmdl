@@ -1,0 +1,59 @@
+relationship de5826d3-a3a7-5740-874f-ea7826dfeef7
+	fromColumn: Carteira.'Mês'
+	toColumn: 'Calendário'.Data
+
+relationship bc361d85-2ac2-575e-a3f4-8a8bbb10b1c1
+	fromColumn: Carteira.UF
+	toColumn: UF.Sigla
+
+relationship 21e08d3e-bb8b-544d-ae3c-3a416e1596a3
+	fromColumn: Carteira.Cliente
+	toColumn: Cliente.Cliente
+
+relationship 12c6315c-1df2-5702-9b62-5c07a0e5b66a
+	fromColumn: Carteira.'Produto ID'
+	toColumn: Produto.'Produto ID'
+
+relationship a65c909c-6e04-5aba-8e57-e2a25a4a90d9
+	fromColumn: 'Carteira por porte'.'Mês'
+	toColumn: 'Calendário'.Data
+
+relationship 5fc7ddba-126c-549c-9d61-94e3c3173a34
+	fromColumn: 'Carteira por porte'.Cliente
+	toColumn: Cliente.Cliente
+
+relationship 9290248a-cf45-5e01-8faa-59f3ab492322
+	fromColumn: 'Carteira por porte'.'Porte ID'
+	toColumn: Porte.Ordem
+
+relationship 5c9cf2dd-795b-5040-b654-dc48688b68a6
+	fromColumn: 'Série oficial'.'Mês'
+	toColumn: 'Calendário'.Data
+
+relationship aa2ce8f8-f082-53e6-88d5-0332ad2ae9cb
+	fromColumn: Backtest.'Mês'
+	toColumn: 'Calendário'.Data
+
+relationship 7a5f6823-a66a-5a4b-880f-1ba16e20807f
+	fromColumn: Backtest.Cliente
+	toColumn: Cliente.Cliente
+
+relationship 4cdab045-be83-587c-83c0-c72da67159bf
+	fromColumn: Backtest.'Produto ID'
+	toColumn: Produto.'Produto ID'
+
+relationship 1fdbf12c-5bab-5d14-a4b3-0036a8afe837
+	fromColumn: Alerta.'Mês'
+	toColumn: 'Calendário'.Data
+
+relationship 3bad1e13-48d9-502b-be81-b64861a8dc64
+	fromColumn: Alerta.UF
+	toColumn: UF.Sigla
+
+relationship 2efe924e-6b72-5f24-bc0a-0262e61ce6a5
+	fromColumn: Alerta.Cliente
+	toColumn: Cliente.Cliente
+
+relationship 2bcf94d4-3e24-52a1-92bf-fedbd29ff7ad
+	fromColumn: Alerta.'Produto ID'
+	toColumn: Produto.'Produto ID'

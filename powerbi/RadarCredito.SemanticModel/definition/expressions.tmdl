@@ -1,0 +1,14 @@
+/// Endereço da pasta com os CSVs. Troque aqui para ler de outro lugar, sempre com a barra no final.
+expression UrlBase = "https://raw.githubusercontent.com/GabrielSicari/radar-credito/main/powerbi/dados/" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1baed673-d394-5ec2-9275-e1cb7aabf97d
+
+/// Lê um CSV do projeto. Números e datas seguem o padrão en-US, então o idioma do computador não muda o resultado.
+expression LerCsv =
+		(arquivo as text, tipos as list) as table =>
+		    let
+		        Fonte = Csv.Document(Web.Contents(UrlBase, [RelativePath = arquivo]), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		        ComCabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars = true]),
+		        ComTipos = Table.TransformColumnTypes(ComCabecalho, tipos, "en-US")
+		    in
+		        ComTipos
+	lineageTag: 12d42e50-5eae-5957-9120-4d689f8b8dd7

@@ -38,6 +38,7 @@ flowchart LR
 | Previsão e avaliação | `src/prever.py` |
 | Decomposição da alta | `src/analisar.py` |
 | Arquivo do painel | `src/exportar.py` |
+| Dados do Power BI | `src/exportar_powerbi.py` |
 
 ## Dá para confiar?
 
@@ -50,6 +51,12 @@ A previsão foi avaliada andando no tempo. Em cada um dos 15 trimestres de 2023 
 | Modelo | 0,284 |
 | "Fica igual a hoje" | 0,330 |
 | "Repete a tendência" | 0,395 |
+
+## Também em Power BI
+
+![Página De onde veio a alta, no Power BI](docs/powerbi_origem_da_alta.jpg)
+
+A mesma análise está em [`powerbi/`](powerbi/README.md): modelo estrela, 52 medidas DAX, um grupo de cálculo para comparar períodos e três páginas. A decomposição entre taxa e mix é feita em DAX. O projeto está em formato de texto (PBIP), então abre direto do repositório e cada mudança aparece no histórico.
 
 ## Limites
 

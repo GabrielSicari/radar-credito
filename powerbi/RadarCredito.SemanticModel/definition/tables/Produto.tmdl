@@ -1,0 +1,31 @@
+/// Produtos de crédito, na ordem de quanto cada um pesou na alta de dez/2024 até o último mês.
+table Produto
+	lineageTag: 2aa3b728-ba39-5e82-8f61-6939faac916f
+
+	column 'Produto ID'
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: b60069b9-581b-53b7-9e7a-016be9ef3dbf
+		summarizeBy: none
+		sourceColumn: produto_id
+
+	/// Grupo de modalidades do Banco Central, definido em dbt/models/marts/dim_produto.sql.
+	column Produto
+		dataType: string
+		lineageTag: bf94880e-a08f-5b00-93cf-926c18bb2a4f
+		summarizeBy: none
+		sourceColumn: produto
+		sortByColumn: 'Produto ID'
+
+	partition Produto = m
+		mode: import
+		source =
+				let
+				    Fonte = LerCsv("dim_produto.csv", {
+				        {"produto_id", Int64.Type},
+				        {"produto", type text}
+				    })
+				in
+				    Fonte

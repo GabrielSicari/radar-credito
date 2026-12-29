@@ -1,0 +1,83 @@
+/// Carteira de crédito por mês, estado, cliente e produto, em reais. É um estoque: some estados e produtos, nunca meses.
+table Carteira
+	isHidden
+	lineageTag: 5e074924-4127-5b3a-94e2-50d7dda03ad1
+
+	column 'Mês'
+		dataType: dateTime
+		isHidden
+		isAvailableInMdx: false
+		formatString: dd/mm/yyyy
+		lineageTag: 058d89c3-56aa-5f8b-815d-e835b0aa0fc5
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column UF
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 68c52afd-97dc-522b-8083-f95cdab55197
+		summarizeBy: none
+		sourceColumn: uf
+
+	column Cliente
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: ebf45d6a-d4fd-5394-8076-09ce53adf4e3
+		summarizeBy: none
+		sourceColumn: cliente
+
+	column 'Produto ID'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		lineageTag: ee3f4918-c6e2-5f85-924e-61ecfc0b709f
+		summarizeBy: none
+		sourceColumn: produto_id
+
+	column 'Carteira ativa'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: 2ef251b4-67df-592a-b2f1-30efb9c9fa1c
+		summarizeBy: none
+		sourceColumn: carteira_ativa
+
+	column 'Carteira inadimplente'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: bf53b2f9-6d66-5506-bbef-97632961ad3d
+		summarizeBy: none
+		sourceColumn: carteira_inadimplente
+
+	column 'Vencido de 15 a 90 dias'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: e8613f9e-e483-563d-86ef-8229da9f62c1
+		summarizeBy: none
+		sourceColumn: vencido_15_90
+
+	partition Carteira = m
+		mode: import
+		source =
+				let
+				    Fonte = LerCsv("fato_carteira.csv", {
+				        {"mes", type date},
+				        {"uf", type text},
+				        {"cliente", type text},
+				        {"produto_id", Int64.Type},
+				        {"carteira_ativa", Int64.Type},
+				        {"carteira_inadimplente", Int64.Type},
+				        {"vencido_15_90", Int64.Type}
+				    })
+				in
+				    Fonte

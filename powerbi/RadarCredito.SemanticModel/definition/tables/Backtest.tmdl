@@ -1,0 +1,124 @@
+/// Teste da previsão no passado. Cada linha soma o erro das previsões de um trimestre, com peso igual ao tamanho da carteira.
+table Backtest
+	isHidden
+	lineageTag: 2522e038-36b2-5332-9bc0-58dc353a5b39
+
+	column 'Mês'
+		dataType: dateTime
+		isHidden
+		isAvailableInMdx: false
+		formatString: dd/mm/yyyy
+		lineageTag: 9dadda3c-aee2-58fc-af88-8e42990f17ac
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Desenvolvimento, até jul/2022, ou Prova final, de 2023 em diante. O corte de out/2022 fica fora das duas.
+	column Fase
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 64105311-c5a3-5cd5-8503-213a45193833
+		summarizeBy: none
+		sourceColumn: fase
+
+	column Cliente
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 88b466c1-916c-5c15-b683-61b37eb05842
+		summarizeBy: none
+		sourceColumn: cliente
+
+	column 'Produto ID'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		lineageTag: 3241fd63-dfe9-55a0-b22c-9b6a4d49d682
+		summarizeBy: none
+		sourceColumn: produto_id
+
+	column Carteira
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: 06560f4b-0640-518a-971c-35e27bd78c0f
+		summarizeBy: none
+		sourceColumn: carteira
+
+	column 'Erro do modelo x carteira'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: 46fa400a-5843-525f-a119-d37411434624
+		summarizeBy: none
+		sourceColumn: erro_modelo
+
+	column 'Erro da regra simples x carteira'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: 902fd686-53e7-5a6b-a2f2-d2f3fc3e3f8e
+		summarizeBy: none
+		sourceColumn: erro_fica_igual
+
+	column 'Erro da tendência x carteira'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: bd8e597f-ad09-506d-951d-15d9c8459473
+		summarizeBy: none
+		sourceColumn: erro_tendencia
+
+	column 'Previsões'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: ad7cd5d6-cd86-50e4-8103-96cf80504353
+		summarizeBy: none
+		sourceColumn: previsoes
+
+	column 'Movimentos fortes'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: 992b96b6-d203-5aa7-adaf-58db3c29f393
+		summarizeBy: none
+		sourceColumn: movimentos_fortes
+
+	column 'Acertos de direção'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: 47ce460f-6294-55ab-8f1a-08cacdc4a99c
+		summarizeBy: none
+		sourceColumn: acertos_direcao
+
+	partition Backtest = m
+		mode: import
+		source =
+				let
+				    Fonte = LerCsv("fato_backtest.csv", {
+				        {"mes", type date},
+				        {"fase", type text},
+				        {"cliente", type text},
+				        {"produto_id", Int64.Type},
+				        {"carteira", Int64.Type},
+				        {"erro_modelo", Int64.Type},
+				        {"erro_fica_igual", Int64.Type},
+				        {"erro_tendencia", Int64.Type},
+				        {"previsoes", Int64.Type},
+				        {"movimentos_fortes", Int64.Type},
+				        {"acertos_direcao", Int64.Type}
+				    })
+				in
+				    Fonte

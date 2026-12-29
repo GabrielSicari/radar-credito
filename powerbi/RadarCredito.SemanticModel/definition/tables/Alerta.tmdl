@@ -1,0 +1,91 @@
+/// Previsão para 3 meses à frente, feita com os dados do último mês. Uma linha por estado, cliente e produto.
+table Alerta
+	lineageTag: f60a8ae3-01dc-5ada-bed5-e37394c72a99
+
+	column 'Mês'
+		dataType: dateTime
+		isHidden
+		isAvailableInMdx: false
+		formatString: dd/mm/yyyy
+		lineageTag: 1b513a9e-5028-5fab-84fb-e322c7fde692
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column UF
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: fd5e73a4-3518-53a2-a1e1-196a5d6a34d4
+		summarizeBy: none
+		sourceColumn: uf
+
+	column Cliente
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: e40217df-c059-5fce-801d-df37ea1e4975
+		summarizeBy: none
+		sourceColumn: cliente
+
+	column 'Produto ID'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		lineageTag: e7abd155-fd57-5372-a84f-e3c63eeeeb58
+		summarizeBy: none
+		sourceColumn: produto_id
+
+	/// Ordem da maior alta prevista para a menor, entre carteiras de pelo menos R$ 500 milhões. Zero: carteira menor que isso.
+	column 'Posição'
+		dataType: int64
+		formatString: 0
+		lineageTag: b493890a-723b-5191-97f6-5c0cfa791858
+		summarizeBy: none
+		sourceColumn: posicao
+
+	column Carteira
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: aca5ef6b-a085-52ef-af98-b18527ae7821
+		summarizeBy: none
+		sourceColumn: carteira
+
+	column 'Carteira inadimplente'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: 68545a47-ed65-59e6-8613-2e9567e33aec
+		summarizeBy: none
+		sourceColumn: inadimplente
+
+	column 'Variação prevista'
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0.00
+		lineageTag: 3a3a9c37-40e6-55e9-a32e-86d01165ab78
+		summarizeBy: none
+		sourceColumn: variacao_prevista
+
+	partition Alerta = m
+		mode: import
+		source =
+				let
+				    Fonte = LerCsv("fato_alerta.csv", {
+				        {"mes", type date},
+				        {"uf", type text},
+				        {"cliente", type text},
+				        {"produto_id", Int64.Type},
+				        {"posicao", Int64.Type},
+				        {"carteira", Int64.Type},
+				        {"inadimplente", Int64.Type},
+				        {"variacao_prevista", type number}
+				    })
+				in
+				    Fonte

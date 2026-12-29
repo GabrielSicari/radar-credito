@@ -1,0 +1,32 @@
+/// Mês usado como ponto de partida das comparações. Não tem relação com as outras tabelas: só alimenta a medida Mês base.
+table 'Mês base'
+	lineageTag: f8a2cebe-c13e-59a5-9d71-31decfcd8aae
+
+	column 'Data base'
+		dataType: dateTime
+		isHidden
+		isKey
+		formatString: dd/mm/yyyy
+		lineageTag: dba43420-48e6-5686-8e4a-c05f360800fa
+		summarizeBy: none
+		sourceColumn: Data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Dezembros disponíveis. Sem escolha, vale dez/2024.
+	column 'Comparar com'
+		dataType: string
+		lineageTag: 6aac15d5-04df-54d6-afb9-80cc3314ae10
+		summarizeBy: none
+		sourceColumn: Ano-mês
+		sortByColumn: 'Data base'
+
+	partition 'Mês base' = m
+		mode: import
+		source =
+				let
+				    UltimoMes = List.Max(#"Série oficial"[mes]),
+				    Dezembros = Table.SelectRows(#"Calendário", each [#"Mês nº"] = 12 and [Data] = [#"Fim do mês"] and [Data] <= UltimoMes),
+				    Colunas = Table.SelectColumns(Dezembros, {"Data", "Ano-mês"})
+				in
+				    Colunas

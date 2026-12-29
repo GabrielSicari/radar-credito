@@ -1,0 +1,65 @@
+/// A mesma carteira, aberta por faixa de renda (pessoa física) ou porte da empresa. Não tem estado nem produto.
+table 'Carteira por porte'
+	isHidden
+	lineageTag: f31e348c-072d-5e95-bbd5-455a90ae4c5f
+
+	column 'Mês'
+		dataType: dateTime
+		isHidden
+		isAvailableInMdx: false
+		formatString: dd/mm/yyyy
+		lineageTag: 5d562ec7-d431-529b-be6a-dda516d881a1
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Porte ID'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0
+		lineageTag: fa45e20c-e7a8-5c11-9da5-26a4c06b3c0c
+		summarizeBy: none
+		sourceColumn: porte_id
+
+	column Cliente
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 06340f96-95f9-55aa-9522-d864280c9c77
+		summarizeBy: none
+		sourceColumn: cliente
+
+	column 'Carteira ativa'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: 9c102df6-eeb6-5f00-933f-3e426017cb0f
+		summarizeBy: none
+		sourceColumn: carteira_ativa
+
+	column 'Carteira inadimplente'
+		dataType: int64
+		isHidden
+		isAvailableInMdx: false
+		formatString: #,##0
+		lineageTag: 85f4ad4d-063b-5386-bbea-2ba4f7be0809
+		summarizeBy: none
+		sourceColumn: carteira_inadimplente
+
+	partition 'Carteira por porte' = m
+		mode: import
+		source =
+				let
+				    Fonte = LerCsv("fato_porte.csv", {
+				        {"mes", type date},
+				        {"porte_id", Int64.Type},
+				        {"cliente", type text},
+				        {"carteira_ativa", Int64.Type},
+				        {"carteira_inadimplente", Int64.Type}
+				    }),
+				    SemColunaExtra = Table.RemoveColumns(Fonte, {"vencido_15_90"})
+				in
+				    SemColunaExtra

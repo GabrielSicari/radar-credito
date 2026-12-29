@@ -1,0 +1,35 @@
+/// Taxa de inadimplência publicada pelo Banco Central (SGS 21082), em porcentagem. Serve para conferir a conta do projeto.
+table 'Série oficial'
+	isHidden
+	lineageTag: 401566e5-9aef-5d61-9989-c5f804800de9
+
+	column 'Mês'
+		dataType: dateTime
+		isHidden
+		isAvailableInMdx: false
+		formatString: dd/mm/yyyy
+		lineageTag: d7d7549d-12eb-5da2-821d-df5b2a28649b
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Taxa oficial'
+		dataType: double
+		isHidden
+		isAvailableInMdx: false
+		formatString: 0.00
+		lineageTag: e54f2ab9-1a21-5f01-838e-ae40ab28e582
+		summarizeBy: none
+		sourceColumn: taxa_oficial
+
+	partition 'Série oficial' = m
+		mode: import
+		source =
+				let
+				    Fonte = LerCsv("fato_serie_oficial.csv", {
+				        {"mes", type date},
+				        {"taxa_oficial", type number}
+				    })
+				in
+				    Fonte

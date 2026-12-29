@@ -38,6 +38,7 @@ flowchart LR
 | Forecast and evaluation | `src/prever.py` |
 | Breakdown of the rise | `src/analisar.py` |
 | Dashboard file | `src/exportar.py` |
+| Power BI data | `src/exportar_powerbi.py` |
 
 ## Can you trust it?
 
@@ -50,6 +51,12 @@ The forecast was evaluated walking forward in time. In each of the 15 quarters f
 | Model | 0.284 |
 | "Same as today" | 0.330 |
 | "Repeats the trend" | 0.395 |
+
+## Also in Power BI
+
+![Page showing where the rise came from, in Power BI](docs/powerbi_origem_da_alta.jpg)
+
+The same analysis lives in [`powerbi/`](powerbi/README.md): a star schema, 52 DAX measures, a calculation group to compare periods and three pages (in Portuguese). The rate and mix breakdown is done in DAX. The project is stored as text (PBIP), so it opens straight from the repository and every change shows up in the history.
 
 ## Limits
 

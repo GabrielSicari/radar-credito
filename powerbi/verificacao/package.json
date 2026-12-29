@@ -1,0 +1,7 @@
+{
+  "name": "radar-credito-verificacao",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node conferir_dax.mjs" },
+  "dependencies": { "@duckdb/node-api": "2.0.1-r.2", "dax-sql": "0.6.0" }
+}

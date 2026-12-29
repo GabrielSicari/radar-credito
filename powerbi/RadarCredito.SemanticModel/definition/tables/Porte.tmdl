@@ -1,0 +1,41 @@
+/// Faixa de renda da pessoa física ou porte da empresa.
+table Porte
+	lineageTag: d20be063-9df1-5d72-8551-bbc2c3769e39
+
+	/// Chave e ordem de exibição. De 1 a 7: faixas de renda informada de pessoa física.
+	column Ordem
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 5971b6fc-0538-5555-8432-d433ebdc57d5
+		summarizeBy: none
+		sourceColumn: porte_id
+
+	/// Nome publicado pelo Banco Central. "Indisponível" aparece nos dois tipos de cliente; prefira a coluna Faixa em gráficos.
+	column Porte
+		dataType: string
+		lineageTag: 96dac83c-f33d-5bcd-a1b4-0a45e7a2c7d6
+		summarizeBy: none
+		sourceColumn: porte
+
+	/// Nome curto. SM quer dizer salário mínimo.
+	column Faixa
+		dataType: string
+		lineageTag: 58d7c114-a946-5f38-92f6-d82306af8d15
+		summarizeBy: none
+		sourceColumn: faixa
+		sortByColumn: Ordem
+
+	partition Porte = m
+		mode: import
+		source =
+				let
+				    Fonte = LerCsv("dim_porte.csv", {
+				        {"porte_id", Int64.Type},
+				        {"porte", type text},
+				        {"faixa", type text}
+				    }),
+				    SemCliente = Table.RemoveColumns(Fonte, {"cliente"})
+				in
+				    SemCliente

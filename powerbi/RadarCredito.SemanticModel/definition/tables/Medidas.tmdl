@@ -1,0 +1,573 @@
+/// Todas as medidas do modelo, separadas por pasta.
+table Medidas
+	lineageTag: 16713f1d-60ce-5792-b258-9bfbeaf30f25
+
+	/// Parte da carteira com atraso acima de 90 dias. Razão de somas no último mês do período escolhido.
+	measure 'Inadimplência %' = DIVIDE ( [Inadimplente (R$)], [Carteira (R$)] )
+		formatString: 0.00%
+		displayFolder: 1. Situação atual
+		lineageTag: 41ef2277-8008-5efd-be0e-2fdb4239b745
+
+	/// Parte da carteira com atraso de 15 a 90 dias no último mês do período. É o sinal que vem antes da inadimplência.
+	measure 'Atraso curto %' = DIVIDE ( [Atraso curto (R$)], [Carteira (R$)] )
+		formatString: 0.00%
+		displayFolder: 1. Situação atual
+		lineageTag: 118736f7-62ff-5419-bde4-96991aa3469e
+
+	/// Carteira ativa no último mês do período, em bilhões de reais. Não soma meses.
+	measure 'Carteira (R$ bi)' = DIVIDE ( [Carteira (R$)], 1000000000 )
+		formatString: \R$ #,##0" bi"
+		displayFolder: 1. Situação atual
+		lineageTag: a3b1915e-f8ff-587a-a5bb-74c547ddcc0e
+
+	/// Valor com atraso acima de 90 dias no último mês do período, em bilhões de reais. Não soma meses.
+	measure 'Valor inadimplente (R$ bi)' = DIVIDE ( [Inadimplente (R$)], 1000000000 )
+		formatString: \R$ #,##0.0" bi"
+		displayFolder: 1. Situação atual
+		lineageTag: 10c4d570-b3e8-5151-b893-15f9a4970145
+
+	/// Inadimplência por faixa de renda ou porte da empresa. Responde aos filtros de data e cliente. Não existe por estado ou produto.
+	measure 'Inadimplência % por porte' =
+			VAR ultimo = [Mês de referência]
+			RETURN
+			    CALCULATE (
+			        DIVIDE ( SUM ( 'Carteira por porte'[Carteira inadimplente] ), SUM ( 'Carteira por porte'[Carteira ativa] ) ),
+			        'Calendário'[Data] = ultimo
+			    )
+		formatString: 0.00%
+		displayFolder: 1. Situação atual
+		lineageTag: 039da2fd-c122-543f-a5e7-fc89c6453d77
+
+	/// Posição do estado entre os que estão na seleção, da maior para a menor inadimplência. Vazia no total.
+	measure 'Posição do estado' =
+			IF (
+			    ISINSCOPE ( 'UF'[Estado] ) || ISINSCOPE ( 'UF'[Sigla] ),
+			    RANKX ( ALLSELECTED ( 'UF' ), [Inadimplência %],, DESC, DENSE )
+			)
+		formatString: 0
+		displayFolder: 1. Situação atual
+		lineageTag: 3211c8f7-ee80-5a22-bd17-9312cc2537fd
+
+	/// Inadimplência no mês escolhido em Comparar com. Sem escolha, dez/2024.
+	measure 'Inadimplência % no mês base' = DIVIDE ( [Inadimplente no mês base (R$)], [Carteira no mês base (R$)] )
+		formatString: 0.00%
+		displayFolder: 2. Comparação no tempo
+		lineageTag: 469448c3-796b-5d9c-9a94-cebfaef65064
+
+	/// Inadimplência por faixa de renda ou porte da empresa no mês base.
+	measure 'Inadimplência % por porte no mês base' =
+			VAR inicio = [Mês base]
+			RETURN
+			    CALCULATE (
+			        DIVIDE ( SUM ( 'Carteira por porte'[Carteira inadimplente] ), SUM ( 'Carteira por porte'[Carteira ativa] ) ),
+			        REMOVEFILTERS ( 'Calendário' ),
+			        'Calendário'[Data] = inicio
+			    )
+		formatString: 0.00%
+		displayFolder: 2. Comparação no tempo
+		lineageTag: 81d35bfd-3565-59e5-a671-a536af69d8c6
+
+	/// Diferença entre a inadimplência do último mês e a do mês base, em pontos percentuais.
+	measure 'Variação desde o mês base (p.p.)' =
+			VAR hoje = [Inadimplência %]
+			VAR antes = [Inadimplência % no mês base]
+			RETURN
+			    IF ( NOT ISBLANK ( hoje ) && NOT ISBLANK ( antes ), 100 * ( hoje - antes ) )
+		formatString: +0.00" p.p.";-0.00" p.p.";0.00" p.p."
+		displayFolder: 2. Comparação no tempo
+		lineageTag: 874303d7-b536-5095-9c3e-c0a4d8333354
+
+	/// Inadimplência no mesmo mês do ano anterior.
+	measure 'Inadimplência % (12 meses antes)' =
+			VAR anterior = EOMONTH ( [Mês de referência], -12 )
+			RETURN
+			    CALCULATE ( [Inadimplência %], REMOVEFILTERS ( 'Calendário' ), 'Calendário'[Data] = anterior )
+		formatString: 0.00%
+		displayFolder: 2. Comparação no tempo
+		lineageTag: e5685732-5bba-5a66-bdd1-3a826dc7fb98
+
+	/// Diferença para o mesmo mês do ano anterior, em pontos percentuais.
+	measure 'Variação em 12 meses (p.p.)' =
+			VAR hoje = [Inadimplência %]
+			VAR antes = [Inadimplência % (12 meses antes)]
+			RETURN
+			    IF ( NOT ISBLANK ( hoje ) && NOT ISBLANK ( antes ), 100 * ( hoje - antes ) )
+		formatString: +0.00" p.p.";-0.00" p.p.";0.00" p.p."
+		displayFolder: 2. Comparação no tempo
+		lineageTag: 59c9baea-c10e-5960-8be1-fc48ee7f22f9
+
+	/// Crescimento da carteira ativa sobre o mesmo mês do ano anterior.
+	measure 'Crescimento da carteira em 12 meses %' =
+			VAR anterior = EOMONTH ( [Mês de referência], -12 )
+			VAR carteiraAntes = CALCULATE ( [Carteira (R$)], REMOVEFILTERS ( 'Calendário' ), 'Calendário'[Data] = anterior )
+			RETURN
+			    IF ( NOT ISBLANK ( carteiraAntes ), DIVIDE ( [Carteira (R$)] - carteiraAntes, carteiraAntes ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2. Comparação no tempo
+		lineageTag: b7e77d9d-5981-5c78-b7f2-6af8c1a31c78
+
+	/// Média simples das 12 últimas taxas mensais. Fica vazia quando não há 12 meses.
+	measure 'Inadimplência % (média de 12 meses)' =
+			VAR ultimo = [Mês de referência]
+			VAR anterior = EOMONTH ( ultimo, -12 )
+			VAR taxas =
+			    CALCULATETABLE (
+			        ADDCOLUMNS ( VALUES ( 'Calendário'[Fim do mês] ), "@taxa", [Inadimplência %] ),
+			        REMOVEFILTERS ( 'Calendário' ),
+			        'Calendário'[Fim do mês] > anterior && 'Calendário'[Fim do mês] <= ultimo
+			    )
+			RETURN
+			    IF ( COUNTX ( taxas, [@taxa] ) = 12, AVERAGEX ( taxas, [@taxa] ) )
+		formatString: 0.00%
+		displayFolder: 2. Comparação no tempo
+		lineageTag: 54b80f5c-5c69-5962-8448-bf4fb3a8cd5a
+
+	/// Parte da variação que vem de taxas diferentes dentro de cada produto, com o peso médio entre as duas datas.
+	/// A soma com o efeito mix dá exatamente a variação total.
+	measure 'Efeito taxa (p.p.)' =
+			VAR total0 = CALCULATE ( [Carteira no mês base (R$)], ALLSELECTED ( 'Produto' ), ALLSELECTED ( 'Cliente' ) )
+			VAR total1 = CALCULATE ( [Carteira (R$)], ALLSELECTED ( 'Produto' ), ALLSELECTED ( 'Cliente' ) )
+			RETURN
+			    SUMX (
+			        CROSSJOIN ( VALUES ( 'Cliente'[Cliente] ), VALUES ( 'Produto'[Produto] ) ),
+			        VAR c0 = [Carteira no mês base (R$)]
+			        VAR c1 = [Carteira (R$)]
+			        VAR bruta0 = DIVIDE ( [Inadimplente no mês base (R$)], c0 )
+			        VAR bruta1 = DIVIDE ( [Inadimplente (R$)], c1 )
+			        VAR taxa0 = IF ( c0 > 0, bruta0, bruta1 )
+			        VAR taxa1 = IF ( c1 > 0, bruta1, bruta0 )
+			        VAR peso0 = DIVIDE ( c0, total0 )
+			        VAR peso1 = DIVIDE ( c1, total1 )
+			        RETURN
+			            100 * ( taxa1 - taxa0 ) * ( peso0 + peso1 ) / 2
+			    )
+		formatString: +0.00" p.p.";-0.00" p.p.";0.00" p.p."
+		displayFolder: 3. De onde veio a alta
+		lineageTag: c4b64b48-aef6-55f2-9719-49c229c1d772
+
+	/// Parte da variação que vem de mudança no peso de cada produto na carteira.
+	/// Um produto só soma se ganhou peso e tem taxa acima da média, ou se perdeu peso e tem taxa abaixo.
+	measure 'Efeito mix (p.p.)' =
+			VAR total0 = CALCULATE ( [Carteira no mês base (R$)], ALLSELECTED ( 'Produto' ), ALLSELECTED ( 'Cliente' ) )
+			VAR total1 = CALCULATE ( [Carteira (R$)], ALLSELECTED ( 'Produto' ), ALLSELECTED ( 'Cliente' ) )
+			VAR inad0 = CALCULATE ( [Inadimplente no mês base (R$)], ALLSELECTED ( 'Produto' ), ALLSELECTED ( 'Cliente' ) )
+			VAR inad1 = CALCULATE ( [Inadimplente (R$)], ALLSELECTED ( 'Produto' ), ALLSELECTED ( 'Cliente' ) )
+			VAR media = ( DIVIDE ( inad0, total0 ) + DIVIDE ( inad1, total1 ) ) / 2
+			RETURN
+			    SUMX (
+			        CROSSJOIN ( VALUES ( 'Cliente'[Cliente] ), VALUES ( 'Produto'[Produto] ) ),
+			        VAR c0 = [Carteira no mês base (R$)]
+			        VAR c1 = [Carteira (R$)]
+			        VAR bruta0 = DIVIDE ( [Inadimplente no mês base (R$)], c0 )
+			        VAR bruta1 = DIVIDE ( [Inadimplente (R$)], c1 )
+			        VAR taxa0 = IF ( c0 > 0, bruta0, bruta1 )
+			        VAR taxa1 = IF ( c1 > 0, bruta1, bruta0 )
+			        VAR peso0 = DIVIDE ( c0, total0 )
+			        VAR peso1 = DIVIDE ( c1, total1 )
+			        RETURN
+			            100 * ( peso1 - peso0 ) * ( ( taxa0 + taxa1 ) / 2 - media )
+			    )
+		formatString: +0.00" p.p.";-0.00" p.p.";0.00" p.p."
+		displayFolder: 3. De onde veio a alta
+		lineageTag: b05474e2-0f68-5dd1-95da-69e867fa63dc
+
+	/// Efeito taxa mais efeito mix. Somada em todos os produtos e clientes, é igual à variação desde o mês base.
+	/// Com filtro de cliente ou produto, a conta passa a valer só para o que foi filtrado.
+	measure 'Contribuição para a alta (p.p.)' = [Efeito taxa (p.p.)] + [Efeito mix (p.p.)]
+		formatString: +0.00" p.p.";-0.00" p.p.";0.00" p.p."
+		displayFolder: 3. De onde veio a alta
+		lineageTag: 7f444e56-85d8-5bbc-84ef-bcd9330934c3
+
+	/// Quanto da variação total veio do produto ou cliente em foco.
+	measure 'Participação na alta %' =
+			DIVIDE (
+			    [Contribuição para a alta (p.p.)],
+			    CALCULATE ( [Variação desde o mês base (p.p.)], ALLSELECTED ( 'Produto' ), ALLSELECTED ( 'Cliente' ) )
+			)
+		formatString: 0%
+		displayFolder: 3. De onde veio a alta
+		lineageTag: 88e0c99d-b45c-5e3c-bdd5-c4df0f833aa6
+
+	/// Taxa publicada pelo Banco Central (SGS 21082) no último mês do período. Só existe para o Brasil inteiro, por isso some quando há filtro de estado, cliente ou produto.
+	measure 'Inadimplência oficial %' =
+			VAR ultimo = [Mês de referência]
+			VAR temFiltro =
+			    ISCROSSFILTERED ( 'UF'[Sigla] )
+			        || ISCROSSFILTERED ( 'Cliente'[Cliente] )
+			        || ISCROSSFILTERED ( 'Produto'[Produto ID] )
+			RETURN
+			    IF ( NOT temFiltro, CALCULATE ( MAX ( 'Série oficial'[Taxa oficial] ) / 100, 'Calendário'[Data] = ultimo ) )
+		formatString: 0.00%
+		displayFolder: 4. Conferência com o Banco Central
+		lineageTag: fc9b19f8-e411-53c7-8aae-c4c2e168b383
+
+	/// Taxa calculada menos taxa oficial, em pontos percentuais.
+	measure 'Diferença para a oficial (p.p.)' =
+			VAR hoje = [Inadimplência %]
+			VAR antes = [Inadimplência oficial %]
+			RETURN
+			    IF ( NOT ISBLANK ( hoje ) && NOT ISBLANK ( antes ), 100 * ( hoje - antes ) )
+		formatString: +0.00" p.p.";-0.00" p.p.";0.00" p.p."
+		displayFolder: 4. Conferência com o Banco Central
+		lineageTag: fe76612d-0518-51b0-9ab4-d6d2772c8e83
+
+	/// Média do tamanho da diferença, mês a mês, sem considerar o sinal.
+	measure 'Diferença média para a oficial (p.p.)' =
+			AVERAGEX (
+			    VALUES ( 'Calendário'[Ano-mês nº] ),
+			    VAR diferenca = [Diferença para a oficial (p.p.)]
+			    RETURN
+			        IF ( NOT ISBLANK ( diferenca ), ABS ( diferenca ) )
+			)
+		formatString: 0.00" p.p."
+		displayFolder: 4. Conferência com o Banco Central
+		lineageTag: 90af03f1-4ab6-50a7-b207-64fc3c58f200
+
+	/// Maior diferença mensal no período, sem considerar o sinal.
+	measure 'Maior diferença para a oficial (p.p.)' =
+			MAXX (
+			    VALUES ( 'Calendário'[Ano-mês nº] ),
+			    VAR diferenca = [Diferença para a oficial (p.p.)]
+			    RETURN
+			        IF ( NOT ISBLANK ( diferenca ), ABS ( diferenca ) )
+			)
+		formatString: 0.00" p.p."
+		displayFolder: 4. Conferência com o Banco Central
+		lineageTag: d7e0c488-4ef5-5dd1-a1cd-656b0cc634d8
+
+	/// Erro médio da previsão de 3 meses, em pontos percentuais. Média ponderada pela carteira, só na prova final (2023 a 2026).
+	measure 'Erro do modelo (p.p.)' =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Backtest'[Erro do modelo x carteira] ), SUM ( 'Backtest'[Carteira] ) ),
+			    KEEPFILTERS ( 'Backtest'[Fase] = "Prova final" )
+			)
+		formatString: 0.000" p.p."
+		displayFolder: 5. Previsão
+		lineageTag: b209606f-47df-5d22-90ca-f207aa5946e1
+
+	/// Erro médio de supor que a taxa fica igual à de hoje. Média ponderada pela carteira, só na prova final (2023 a 2026).
+	measure 'Erro da regra simples (p.p.)' =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Backtest'[Erro da regra simples x carteira] ), SUM ( 'Backtest'[Carteira] ) ),
+			    KEEPFILTERS ( 'Backtest'[Fase] = "Prova final" )
+			)
+		formatString: 0.000" p.p."
+		displayFolder: 5. Previsão
+		lineageTag: f9877afb-7580-5b2c-b573-d7865fdfaba8
+
+	/// Erro médio de supor que a variação dos últimos 3 meses se repete. Média ponderada pela carteira, só na prova final (2023 a 2026).
+	measure 'Erro de repetir a tendência (p.p.)' =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Backtest'[Erro da tendência x carteira] ), SUM ( 'Backtest'[Carteira] ) ),
+			    KEEPFILTERS ( 'Backtest'[Fase] = "Prova final" )
+			)
+		formatString: 0.000" p.p."
+		displayFolder: 5. Previsão
+		lineageTag: 198198b1-7363-5bf4-964f-6f62ab4523e0
+
+	/// Quanto o modelo erra a menos que a regra simples.
+	measure 'Ganho sobre a regra simples %' =
+			VAR regra = [Erro da regra simples (p.p.)]
+			RETURN
+			    DIVIDE ( regra - [Erro do modelo (p.p.)], regra )
+		formatString: 0%
+		displayFolder: 5. Previsão
+		lineageTag: 087d9d5a-bf3e-516f-940a-d28b3c2ed819
+
+	/// Vezes em que o modelo acertou se a taxa ia subir ou cair, só nos movimentos acima de 0,2 ponto da prova final.
+	measure 'Acerto de direção %' =
+			CALCULATE (
+			    DIVIDE ( SUM ( 'Backtest'[Acertos de direção] ), SUM ( 'Backtest'[Movimentos fortes] ) ),
+			    KEEPFILTERS ( 'Backtest'[Fase] = "Prova final" )
+			)
+		formatString: 0%
+		displayFolder: 5. Previsão
+		lineageTag: 32ee5923-6b70-5459-b8a2-2e3c80a64643
+
+	/// Trimestres da prova final em que o modelo errou menos que a regra simples.
+	measure 'Trimestres em que o modelo ganhou' =
+			COUNTROWS (
+			    FILTER ( VALUES ( 'Backtest'[Mês] ), [Erro do modelo (p.p.)] < [Erro da regra simples (p.p.)] )
+			)
+		formatString: 0
+		displayFolder: 5. Previsão
+		lineageTag: e7437522-57e9-52fd-834c-7e1ba67b930e
+
+	/// Previsões feitas na prova final, uma por estado, cliente, produto e trimestre.
+	measure 'Previsões avaliadas' = CALCULATE ( SUM ( 'Backtest'[Previsões] ), KEEPFILTERS ( 'Backtest'[Fase] = "Prova final" ) )
+		formatString: #,##0
+		displayFolder: 5. Previsão
+		lineageTag: 58a26f81-5a97-552e-8e62-382d867c1a18
+
+	/// Trimestres da prova final.
+	measure 'Trimestres avaliados' = CALCULATE ( DISTINCTCOUNT ( 'Backtest'[Mês] ), KEEPFILTERS ( 'Backtest'[Fase] = "Prova final" ) )
+		formatString: 0
+		displayFolder: 5. Previsão
+		lineageTag: bd918d2c-1f9e-50ac-8555-96ae93d0d39d
+
+	/// Inadimplência no mês em que a previsão foi feita.
+	measure 'Taxa atual do alerta %' = DIVIDE ( SUM ( 'Alerta'[Carteira inadimplente] ), SUM ( 'Alerta'[Carteira] ) )
+		formatString: 0.00%
+		displayFolder: 5. Previsão
+		lineageTag: 53221712-93ea-57ef-9d2a-46e0000d1730
+
+	/// Variação da taxa que o modelo espera em 3 meses. Média ponderada pela carteira.
+	measure 'Variação prevista em 3 meses (p.p.)' =
+			DIVIDE (
+			    SUMX ( 'Alerta', 'Alerta'[Carteira] * 'Alerta'[Variação prevista] ),
+			    SUM ( 'Alerta'[Carteira] )
+			)
+		formatString: +0.00" p.p.";-0.00" p.p.";0.00" p.p."
+		displayFolder: 5. Previsão
+		lineageTag: e66fcf5b-3d87-5f6a-b708-10bae5333407
+
+	/// Taxa atual mais a variação prevista.
+	measure 'Taxa prevista em 3 meses %' = [Taxa atual do alerta %] + [Variação prevista em 3 meses (p.p.)] / 100
+		formatString: 0.00%
+		displayFolder: 5. Previsão
+		lineageTag: 546ec2db-b4ae-5f60-94cf-103bb185a4bc
+
+	/// Carteira no mês em que a previsão foi feita, em bilhões de reais.
+	measure 'Carteira do alerta (R$ bi)' = DIVIDE ( SUM ( 'Alerta'[Carteira] ), 1000000000 )
+		formatString: \R$ #,##0.0" bi"
+		displayFolder: 5. Previsão
+		lineageTag: 333a80ca-3c35-5d67-987e-a1e488672c51
+
+	/// Frase de abertura da primeira página. Acompanha os filtros.
+	measure 'Título da visão geral' =
+			VAR antes = [Inadimplência % no mês base]
+			VAR hoje = [Inadimplência %]
+			VAR verbo = IF ( hoje >= antes, "subiu", "caiu" )
+			RETURN
+			    IF (
+			        ISBLANK ( antes ) || ISBLANK ( hoje ),
+			        "Sem dados para esta seleção",
+			        "A inadimplência " & verbo & " de " & FORMAT ( antes, "0.0%", "pt-BR" ) & " em " & [Rótulo do mês base]
+			            & " para " & FORMAT ( hoje, "0.0%", "pt-BR" ) & " em " & [Rótulo do último mês]
+			    )
+		displayFolder: 6. Textos
+		lineageTag: 557609fc-3fbf-5fec-8368-5f3e7e2e1bef
+
+	/// Frase de abertura da segunda página. Separa efeito taxa e efeito mix.
+	measure 'Título da decomposição' =
+			VAR variacao = [Variação desde o mês base (p.p.)]
+			VAR taxa = FORMAT ( [Efeito taxa (p.p.)], "0.00", "pt-BR" )
+			VAR mix = FORMAT ( [Efeito mix (p.p.)], "0.00", "pt-BR" )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( variacao ), "Sem dados para esta seleção",
+			        variacao >= 0,
+			            "Dos " & FORMAT ( variacao, "0.00", "pt-BR" ) & " p.p. de alta, " & taxa
+			                & " vêm da taxa e " & mix & " do perfil da carteira",
+			        "A taxa caiu " & FORMAT ( ABS ( variacao ), "0.00", "pt-BR" ) & " ponto: efeito taxa de " & taxa & " e efeito mix de " & mix
+			    )
+		displayFolder: 6. Textos
+		lineageTag: 4df9671a-3c99-5a1e-8c13-fc8ed29c6469
+
+	/// Diz qual produto mais pesou na variação.
+	measure 'Título dos produtos' =
+			VAR todos = ADDCOLUMNS ( VALUES ( 'Produto'[Produto] ), "@pontos", [Contribuição para a alta (p.p.)] )
+			VAR maior = TOPN ( 1, todos, [@pontos], DESC )
+			RETURN
+			    "O que mais puxou a taxa: " & CONCATENATEX ( maior, 'Produto'[Produto], ", " )
+			        & ", com " & FORMAT ( MAXX ( maior, [@pontos] ), "0.00", "pt-BR" ) & " p.p."
+		displayFolder: 6. Textos
+		lineageTag: ab9d5a8c-2adc-5d30-ac62-919de00a9925
+
+	/// Conta em quantos produtos a taxa subiu desde o mês base.
+	measure 'Título da tabela de produtos' =
+			VAR todos =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( 'Produto'[Produto] ), "@pontos", [Variação desde o mês base (p.p.)] ),
+			        NOT ISBLANK ( [@pontos] )
+			    )
+			RETURN
+			    "A taxa subiu em " & COUNTROWS ( FILTER ( todos, [@pontos] > 0 ) ) & " de " & COUNTROWS ( todos ) & " produtos"
+		displayFolder: 6. Textos
+		lineageTag: 2de6f7b0-0a44-5347-80d6-7b54d71b4446
+
+	/// Diz qual faixa de renda informada teve a maior alta desde o mês base.
+	measure 'Título da renda' =
+			VAR faixas =
+			    ADDCOLUMNS (
+			        CALCULATETABLE ( VALUES ( 'Porte'[Faixa] ), 'Porte'[Ordem] <= 7 ),
+			        "@antes", [Inadimplência % por porte no mês base],
+			        "@hoje", [Inadimplência % por porte]
+			    )
+			VAR maior = TOPN ( 1, FILTER ( faixas, NOT ISBLANK ( [@hoje] ) ), [@hoje] - [@antes], DESC )
+			RETURN
+			    IF (
+			        ISEMPTY ( maior ),
+			        "Renda só existe para pessoa física",
+			        "Renda que mais piorou: " & CONCATENATEX ( maior, 'Porte'[Faixa], ", " )
+			            & ", de " & FORMAT ( MAXX ( maior, [@antes] ), "0.0%", "pt-BR" ) & " para " & FORMAT ( MAXX ( maior, [@hoje] ), "0.0%", "pt-BR" )
+			    )
+		displayFolder: 6. Textos
+		lineageTag: 466ecb46-f908-5625-8ce4-ac791e5f28e6
+
+	/// Diz se a taxa calculada bate com a oficial. Com filtro de cliente ou produto, não há taxa oficial para comparar.
+	measure 'Título da conferência' =
+			VAR media = [Diferença média para a oficial (p.p.)]
+			RETURN
+			    IF (
+			        ISBLANK ( media ),
+			        "Inadimplência mês a mês",
+			        "A conta bate com a taxa oficial: diferença média de " & FORMAT ( media, "0.00", "pt-BR" ) & " p.p."
+			    )
+		displayFolder: 6. Textos
+		lineageTag: 8c43981b-c408-5559-9a76-5dda8a06b6c6
+
+	/// Diz qual produto mais aparece entre as 12 maiores altas previstas.
+	measure 'Título dos alertas' =
+			VAR contagem =
+			    ADDCOLUMNS (
+			        VALUES ( 'Produto'[Produto] ),
+			        "@alertas", CALCULATE ( COUNTROWS ( 'Alerta' ), 'Alerta'[Posição] >= 1 && 'Alerta'[Posição] <= 12 )
+			    )
+			VAR maior = TOPN ( 1, FILTER ( contagem, [@alertas] > 0 ), [@alertas], DESC )
+			RETURN
+			    IF (
+			        ISEMPTY ( maior ),
+			        "Nenhum alerta nesta seleção",
+			        CONCATENATEX ( maior, 'Produto'[Produto], " e " ) & " em " & MAXX ( maior, [@alertas] )
+			            & " das 12 maiores altas previstas"
+			    )
+		displayFolder: 6. Textos
+		lineageTag: 5b6efdbd-a087-55f9-a4e6-19c2e8c5e5b1
+
+	/// Diz quais são os dois estados com maior inadimplência.
+	measure 'Título dos estados' =
+			VAR maiores = TOPN ( 2, VALUES ( 'UF'[Estado] ), [Inadimplência %], DESC )
+			RETURN
+			    "Maiores taxas: "
+			        & CONCATENATEX (
+			            maiores,
+			            'UF'[Estado] & " (" & FORMAT ( [Inadimplência %], "0.0%", "pt-BR" ) & ")",
+			            " e ",
+			            [Inadimplência %], DESC
+			        )
+		displayFolder: 6. Textos
+		lineageTag: 0abff388-2411-5d13-8901-bf1ff67a14ff
+
+	/// Frase de abertura da terceira página.
+	measure 'Título da previsão' =
+			VAR ganho = [Ganho sobre a regra simples %]
+			RETURN
+			    "O modelo erra " & FORMAT ( ABS ( ganho ), "0%", "pt-BR" ) & IF ( ganho >= 0, " menos", " mais" )
+			        & " do que supor que a taxa fica igual à de hoje"
+		displayFolder: 6. Textos
+		lineageTag: 220a9f3d-4524-585f-a3a9-7059e408de89
+
+	/// Placar do modelo contra a regra simples.
+	measure 'Título do teste por trimestre' = "O modelo ganhou em " & [Trimestres em que o modelo ganhou] & " de " & [Trimestres avaliados] & " trimestres"
+		displayFolder: 6. Textos
+		lineageTag: 6212e375-0ec8-5a8b-b638-e052282e1a89
+
+	/// Último mês com dados, escrito como out/2026.
+	measure 'Rótulo do último mês' =
+			VAR alvo = [Mês de referência]
+			RETURN
+			    CALCULATE ( MAX ( 'Calendário'[Ano-mês] ), REMOVEFILTERS ( 'Calendário' ), 'Calendário'[Data] = alvo )
+		displayFolder: 6. Textos
+		lineageTag: a4286a3f-d320-58e6-b6a5-9b026930ecfd
+
+	/// Mês base, escrito como dez/2024.
+	measure 'Rótulo do mês base' =
+			VAR alvo = [Mês base]
+			RETURN
+			    CALCULATE ( MAX ( 'Calendário'[Ano-mês] ), REMOVEFILTERS ( 'Calendário' ), 'Calendário'[Data] = alvo )
+		displayFolder: 6. Textos
+		lineageTag: cb5898c8-4028-5e6f-b68d-d3a94f3fbd36
+
+	/// Último mês com dados dentro do período escolhido. Ignora estado, cliente e produto, para que todos sejam medidos na mesma data.
+	measure 'Mês de referência' =
+			CALCULATE (
+			    MAX ( 'Carteira'[Mês] ),
+			    REMOVEFILTERS ( 'UF' ),
+			    REMOVEFILTERS ( 'Cliente' ),
+			    REMOVEFILTERS ( 'Produto' )
+			)
+		formatString: dd/mm/yyyy
+		displayFolder: 7. Apoio
+		lineageTag: 4f91be9f-e0bd-512e-b056-004bb4f68070
+
+	/// Mês de partida das comparações. Sem escolha no filtro Comparar com, vale dez/2024, o último mês antes da nova regra contábil.
+	measure 'Mês base' = SELECTEDVALUE ( 'Mês base'[Data base], DATE ( 2024, 12, 31 ) )
+		formatString: dd/mm/yyyy
+		displayFolder: 7. Apoio
+		lineageTag: b357f34c-79c8-56dc-be0a-c81ef44d949e
+
+	/// Carteira ativa no último mês do período, em reais.
+	measure 'Carteira (R$)' =
+			VAR ultimo = [Mês de referência]
+			RETURN
+			    CALCULATE ( SUM ( 'Carteira'[Carteira ativa] ), 'Calendário'[Data] = ultimo )
+		formatString: \R$ #,##0
+		isHidden
+		displayFolder: 7. Apoio
+		lineageTag: cff90d7b-5b9c-55d1-939c-b1d6d3a27cc1
+
+	/// Carteira inadimplente no último mês do período, em reais.
+	measure 'Inadimplente (R$)' =
+			VAR ultimo = [Mês de referência]
+			RETURN
+			    CALCULATE ( SUM ( 'Carteira'[Carteira inadimplente] ), 'Calendário'[Data] = ultimo )
+		formatString: \R$ #,##0
+		isHidden
+		displayFolder: 7. Apoio
+		lineageTag: f1efb884-3169-5bc5-8e85-6ed38b1e97f8
+
+	/// Vencido de 15 a 90 dias no último mês do período, em reais.
+	measure 'Atraso curto (R$)' =
+			VAR ultimo = [Mês de referência]
+			RETURN
+			    CALCULATE ( SUM ( 'Carteira'[Vencido de 15 a 90 dias] ), 'Calendário'[Data] = ultimo )
+		formatString: \R$ #,##0
+		isHidden
+		displayFolder: 7. Apoio
+		lineageTag: 2e2c1541-0902-50f7-b5d8-3e05e0893665
+
+	/// Carteira ativa no mês base, em reais.
+	measure 'Carteira no mês base (R$)' =
+			VAR inicio = [Mês base]
+			RETURN
+			    CALCULATE (
+			        SUM ( 'Carteira'[Carteira ativa] ),
+			        REMOVEFILTERS ( 'Calendário' ),
+			        'Calendário'[Data] = inicio
+			    )
+		formatString: \R$ #,##0
+		isHidden
+		displayFolder: 7. Apoio
+		lineageTag: 6c86d673-21a2-50cb-9266-777cb0220009
+
+	/// Carteira inadimplente no mês base, em reais.
+	measure 'Inadimplente no mês base (R$)' =
+			VAR inicio = [Mês base]
+			RETURN
+			    CALCULATE (
+			        SUM ( 'Carteira'[Carteira inadimplente] ),
+			        REMOVEFILTERS ( 'Calendário' ),
+			        'Calendário'[Data] = inicio
+			    )
+		formatString: \R$ #,##0
+		isHidden
+		displayFolder: 7. Apoio
+		lineageTag: 0943434d-56eb-5eb1-a511-bd93e036e30c
+
+	column 'Coluna vazia'
+		dataType: string
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 22f1eb22-4cbf-517e-af7f-2850fea8c300
+		summarizeBy: none
+		sourceColumn: Vazia
+
+	partition Medidas = m
+		mode: import
+		source =
+				let
+				    Fonte = #table(type table [Vazia = text], {})
+				in
+				    Fonte

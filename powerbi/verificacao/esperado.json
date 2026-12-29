@@ -1,0 +1,257 @@
+[
+ {
+  "medida": "Inadimplência %",
+  "contexto": "Brasil, último mês",
+  "filtro": "",
+  "valor": 0.051047105436337746,
+  "unidade": "%"
+ },
+ {
+  "medida": "Inadimplência %",
+  "contexto": "Brasil, dez/2024",
+  "filtro": "'Calendário'[Data] = DATE(2024, 12, 31)",
+  "valor": 0.0299553059337303,
+  "unidade": "%"
+ },
+ {
+  "medida": "Inadimplência %",
+  "contexto": "Brasil, ano de 2024 (tem de dar dezembro)",
+  "filtro": "'Calendário'[Ano] = 2024",
+  "valor": 0.0299553059337303,
+  "unidade": "%"
+ },
+ {
+  "medida": "Inadimplência % no mês base",
+  "contexto": "Brasil",
+  "filtro": "",
+  "valor": 0.0299553059337303,
+  "unidade": "%"
+ },
+ {
+  "medida": "Atraso curto %",
+  "contexto": "Brasil, último mês",
+  "filtro": "",
+  "valor": 0.010385204368311017,
+  "unidade": "%"
+ },
+ {
+  "medida": "Inadimplência % (12 meses antes)",
+  "contexto": "Brasil",
+  "filtro": "",
+  "valor": 0.04167332185827157,
+  "unidade": "%"
+ },
+ {
+  "medida": "Variação em 12 meses (p.p.)",
+  "contexto": "Brasil",
+  "filtro": "",
+  "valor": 0.9373783578066175,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Inadimplência % (média de 12 meses)",
+  "contexto": "Brasil",
+  "filtro": "",
+  "valor": 0.046732436253700944,
+  "unidade": "%"
+ },
+ {
+  "medida": "Carteira (R$ bi)",
+  "contexto": "Brasil, último mês",
+  "filtro": "",
+  "valor": 7803.9774522627695,
+  "unidade": "R$ bi"
+ },
+ {
+  "medida": "Valor inadimplente (R$ bi)",
+  "contexto": "Brasil, último mês",
+  "filtro": "",
+  "valor": 398.37045982846,
+  "unidade": "R$ bi"
+ },
+ {
+  "medida": "Valor inadimplente (R$ bi)",
+  "contexto": "Brasil, dez/2024",
+  "filtro": "'Calendário'[Data] = DATE(2024, 12, 31)",
+  "valor": 200.04301393422,
+  "unidade": "R$ bi"
+ },
+ {
+  "medida": "Variação desde o mês base (p.p.)",
+  "contexto": "Brasil",
+  "filtro": "",
+  "valor": 2.1091799502607445,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Efeito taxa (p.p.)",
+  "contexto": "Brasil",
+  "filtro": "",
+  "valor": 1.9595079009285585,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Efeito mix (p.p.)",
+  "contexto": "Brasil",
+  "filtro": "",
+  "valor": 0.14967204933218606,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Contribuição para a alta (p.p.)",
+  "contexto": "Brasil",
+  "filtro": "",
+  "valor": 2.1091799502607445,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Efeito taxa (p.p.)",
+  "contexto": "Rural de pessoa física",
+  "filtro": {
+   "'Cliente'[Cliente]": "PF",
+   "'Produto'[Produto]": "Rural"
+  },
+  "valor": 0.6012127399411111,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Efeito mix (p.p.)",
+  "contexto": "Rural de pessoa física",
+  "filtro": {
+   "'Cliente'[Cliente]": "PF",
+   "'Produto'[Produto]": "Rural"
+  },
+  "valor": -0.014038715788426814,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Contribuição para a alta (p.p.)",
+  "contexto": "Rural de pessoa física",
+  "filtro": {
+   "'Cliente'[Cliente]": "PF",
+   "'Produto'[Produto]": "Rural"
+  },
+  "valor": 0.5871740241526843,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Participação na alta %",
+  "contexto": "Rural de pessoa física",
+  "filtro": {
+   "'Cliente'[Cliente]": "PF",
+   "'Produto'[Produto]": "Rural"
+  },
+  "valor": 0.27838972396835826,
+  "unidade": "%"
+ },
+ {
+  "medida": "Efeito taxa (p.p.)",
+  "contexto": "Mato Grosso",
+  "filtro": "'UF'[Sigla] = \"MT\"",
+  "valor": 3.4046381428500556,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Efeito mix (p.p.)",
+  "contexto": "Mato Grosso",
+  "filtro": "'UF'[Sigla] = \"MT\"",
+  "valor": -0.07106683172313258,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Posição do estado",
+  "contexto": "Estado com a maior taxa (MA)",
+  "filtro": {
+   "'UF'[Sigla]": "MA"
+  },
+  "valor": 1.0,
+  "unidade": "n"
+ },
+ {
+  "medida": "Inadimplência %",
+  "contexto": "Rural de pessoa física",
+  "filtro": {
+   "'Cliente'[Cliente]": "PF",
+   "'Produto'[Produto]": "Rural"
+  },
+  "valor": 0.0874605040477532,
+  "unidade": "%"
+ },
+ {
+  "medida": "Inadimplência %",
+  "contexto": "Maior taxa entre os estados (MA)",
+  "filtro": "'UF'[Sigla] = \"MA\"",
+  "valor": 0.09554216243720431,
+  "unidade": "%"
+ },
+ {
+  "medida": "Inadimplência % por porte",
+  "contexto": "PF com renda acima de 20 salários",
+  "filtro": "'Porte'[Ordem] = 7",
+  "valor": 0.06170219018350858,
+  "unidade": "%"
+ },
+ {
+  "medida": "Diferença média para a oficial (p.p.)",
+  "contexto": "Todos os meses",
+  "filtro": "",
+  "valor": 0.1053091290777063,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Maior diferença para a oficial (p.p.)",
+  "contexto": "Todos os meses",
+  "filtro": "",
+  "valor": 0.2586712601110661,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Erro do modelo (p.p.)",
+  "contexto": "Prova final, 2023 a 2026",
+  "filtro": "",
+  "valor": 0.2836425448122425,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Erro da regra simples (p.p.)",
+  "contexto": "Prova final, 2023 a 2026",
+  "filtro": "",
+  "valor": 0.3301215950096176,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Erro de repetir a tendência (p.p.)",
+  "contexto": "Prova final, 2023 a 2026",
+  "filtro": "",
+  "valor": 0.3954016217741935,
+  "unidade": "p.p."
+ },
+ {
+  "medida": "Ganho sobre a regra simples %",
+  "contexto": "Prova final, 2023 a 2026",
+  "filtro": "",
+  "valor": 0.14079372843215843,
+  "unidade": "%"
+ },
+ {
+  "medida": "Acerto de direção %",
+  "contexto": "Prova final, 2023 a 2026",
+  "filtro": "",
+  "valor": 0.7095493349215803,
+  "unidade": "%"
+ },
+ {
+  "medida": "Previsões avaliadas",
+  "contexto": "Prova final, 2023 a 2026",
+  "filtro": "",
+  "valor": 8890.0,
+  "unidade": "n"
+ },
+ {
+  "medida": "Trimestres em que o modelo ganhou",
+  "contexto": "Prova final, 2023 a 2026",
+  "filtro": "",
+  "valor": 13.0,
+  "unidade": "n"
+ }
+]

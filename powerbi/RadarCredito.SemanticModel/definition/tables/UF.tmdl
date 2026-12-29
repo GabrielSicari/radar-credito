@@ -1,0 +1,38 @@
+/// Estados e regiões.
+table UF
+	lineageTag: 7be535bd-6e5b-52ce-ac4b-3151250c6a7f
+
+	/// Sigla do estado, com duas letras.
+	column Sigla
+		dataType: string
+		isKey
+		lineageTag: 5ae153aa-2d8c-505e-bb83-bc5a61ba5215
+		summarizeBy: none
+		sourceColumn: uf
+
+	/// Nome do estado.
+	column Estado
+		dataType: string
+		lineageTag: a545c86b-932e-5d77-9597-645fe025e3f0
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: estado
+
+	/// Região do país.
+	column 'Região'
+		dataType: string
+		lineageTag: 98af1727-23a4-5a36-a08e-a4d17e791846
+		summarizeBy: none
+		sourceColumn: regiao
+
+	partition UF = m
+		mode: import
+		source =
+				let
+				    Fonte = LerCsv("dim_uf.csv", {
+				        {"uf", type text},
+				        {"estado", type text},
+				        {"regiao", type text}
+				    })
+				in
+				    Fonte
