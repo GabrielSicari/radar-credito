@@ -1,0 +1,16 @@
+name: testes
+on: [push, pull_request]
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Testes de codigo
+        run: pytest -q
+      - name: Modelo de dados e testes de dados, com a amostra de Roraima
+        working-directory: dbt
+        env: {DBT_PROFILES_DIR: ., RADAR_DB: /tmp/amostra.duckdb, DBT_SEND_ANONYMOUS_USAGE_STATS: "false"}
+        run: dbt build --vars '{bronze: ../amostra/*.parquet}'

@@ -1,0 +1,14 @@
+name: radar_credito
+version: "1.0"
+profile: radar_credito
+model-paths: [models]
+test-paths: [tests]
+macro-paths: [macros]
+vars:
+  # Aceita um caminho alternativo: a integracao continua roda com a amostra versionada.
+  bronze: "../data/bronze/*.parquet"
+models:
+  radar_credito:
+    staging: {+materialized: view}
+    intermediate: {+materialized: table}
+    marts: {+materialized: table}

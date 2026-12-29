@@ -1,0 +1,20 @@
+version: 2
+models:
+  - name: stg_scr
+    description: Recortes mensais do SCR.data, com tipos e nomes padronizados.
+    columns:
+      - {name: mes, data_tests: [not_null]}
+      - {name: uf, data_tests: [not_null]}
+      - name: cliente
+        data_tests: [{accepted_values: {arguments: {values: [PF, PJ]}}}]
+      - {name: carteira_ativa, data_tests: [not_null]}
+  - name: dim_produto
+    description: De-para de modalidade e submodalidade para produto de credito.
+    columns:
+      - {name: produto_id, data_tests: [unique, not_null]}
+      - {name: produto, data_tests: [not_null]}
+  - name: fct_carteira
+    description: Carteira, atraso curto e inadimplencia por mes, UF, cliente e produto.
+    columns:
+      - {name: mes, data_tests: [not_null]}
+      - {name: carteira_ativa, data_tests: [not_null]}
